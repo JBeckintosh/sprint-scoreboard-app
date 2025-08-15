@@ -1,0 +1,17 @@
+.editable {
+    background: transparent;
+    border: 1px solid transparent;
+    padding: 2px 4px;
+    border-radius: 4px;
+}
+
+.editable:hover {
+    border-color: #e5e7eb;
+    background-color: #f9fafb;
+}
+
+.editable:focus {
+    outline: none;
+    border-color: #3b82f6;
+    background-color: white;
+} 
