@@ -1,21 +1,17 @@
-import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-app.js";
-import { initializeFirestore } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
+// Import the functions you need from the SDKs you need
+import { initializeApp } from "firebase/app";
+// TODO: Add SDKs for Firebase products that you want to use
+// https://firebase.google.com/docs/web/setup#available-libraries
 
+// Your web app's Firebase configuration
 const firebaseConfig = {
-    apiKey: "${{ secrets.API_KEY }}",
-    authDomain: "sprint-scoreboard-db.firebaseapp.com",
-    projectId: "sprint-scoreboard-db",
-    storageBucket: "sprint-scoreboard-db.firebasestorage.app",
-    messagingSenderId: "232014440683",
-    appId: "1:232014440683:web:846aa094f94377ae44b6ae"
-  };
+  apiKey: "{{ API_SECRETS_KEY }}",
+  authDomain: "sprint-scoreboard-db.firebaseapp.com",
+  projectId: "sprint-scoreboard-db",
+  storageBucket: "sprint-scoreboard-db.firebasestorage.app",
+  messagingSenderId: "232014440683",
+  appId: "1:232014440683:web:846aa094f94377ae44b6ae"
+};
 
+// Initialize Firebase
 const app = initializeApp(firebaseConfig);
-// Using long polling helps avoid proxy/firewall issues that can look like CORS
-const db = initializeFirestore(app, {
-	experimentalForceLongPolling: true,
-	useFetchStreams: false
-});
-
-window.firebaseApp = app;
-window.firestoreDb = db;
