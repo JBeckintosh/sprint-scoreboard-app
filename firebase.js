@@ -5,7 +5,7 @@ import { initializeApp } from "firebase/app";
 
 // Your web app's Firebase configuration
 const firebaseConfig = {
-  apiKey: "{{ API_SECRETS_KEY }}",
+  apiKey: "{{ API_KEY }}",
   authDomain: "sprint-scoreboard-db.firebaseapp.com",
   projectId: "sprint-scoreboard-db",
   storageBucket: "sprint-scoreboard-db.firebasestorage.app",
