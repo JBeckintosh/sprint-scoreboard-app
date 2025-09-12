@@ -1,5 +1,3 @@
-import { getDoc, doc, writeBatch, setDoc } from "https://www.gstatic.com/firebasejs/10.13.1/firebase-firestore.js";
-
 // Current user tracking
 let currentUser = 'james';
 
@@ -22,41 +20,33 @@ function calculateTotal(sprint) {
            sprint.codeReviewFailures;
 }
 
-// Function to populate table from Firestore (fallback to local data)
+// Function to populate table from local data
 async function populateTable() {
     const tableBody = document.getElementById('tableBody');
     tableBody.innerHTML = ''; // Clear existing rows
 
     let sprintData = [];
-    let names = sprintNames;
+    const names = Array.isArray(sprintNames) ? sprintNames : [];
 
-    try {
-        const db = window.firestoreDb;
-
-        if (db) {
-            const userDocRef = doc(db, 'scoreboard', currentUser);
-            const userSnap = await getDoc(userDocRef);
-            if (userSnap.exists()) {
-                const data = userSnap.data();
-                sprintData = Array.isArray(data.sprints) ? data.sprints : [];
-                if (Array.isArray(data.sprintNames)) {
-                    names = data.sprintNames;
-                }
-            }
-        }
-    } catch (err) {
-        console.error('Failed to load from Firestore, falling back to local data:', err);
+    if (typeof userData !== 'undefined') {
+        sprintData = Array.isArray(userData[currentUser]) ? userData[currentUser] : [];
     }
 
-    if (!sprintData.length && typeof userData !== 'undefined') {
-        sprintData = userData[currentUser] || [];
-    }
+    const totalRows = names.length > 0 ? names.length : sprintData.length;
 
-    sprintData.forEach((sprint, index) => {
+    for (let index = 0; index < totalRows; index++) {
+        const sprint = sprintData[index] || {
+            overdueTickets: 0,
+            testingFailures: 0,
+            codeReviewFailures: 0,
+            issuesFound: 0,
+            comments: ""
+        };
+
         const row = document.createElement('tr');
         const total = calculateTotal(sprint);
         const sprintName = names[index] || `Sprint ${index + 1}`;
-        
+
         row.innerHTML = `
             <td class="border border-gray-300 px-4 py-3 w-48">
                 <input type="text" class="editable w-full text-center" value="${sprintName}" data-type="string">
@@ -80,10 +70,10 @@ async function populateTable() {
                 <input type="text" class="editable w-full text-center" value="${sprint.comments}" data-type="string">
             </td>
         `;
-        
+
         tableBody.appendChild(row);
         setupRowListeners(row);
-    });
+    }
 }
 
 // Function to switch user context
@@ -130,14 +120,7 @@ document.addEventListener('DOMContentLoaded', function() {
             switchUser(user);
         });
     });
-
-    // Add listener for importing local data to Firestore
-    const importBtn = document.getElementById('importBtn');
-    if (importBtn) {
-        importBtn.addEventListener('click', async function() {
-            await importLocalDataToFirestore();
-        });
-    }
+    
 
     // Add listener for Enter key to move to next cell
     document.addEventListener('keydown', function(e) {
@@ -163,39 +146,3 @@ document.addEventListener('DOMContentLoaded', function() {
         }
     });
 }); 
-
-// Import local `sprintNames` and `userData` into Firestore
-async function importLocalDataToFirestore() {
-    console.log('Is something happening here?');
-
-    const db = window.firestoreDb;
-    if (!db) {
-        alert('Firebase is not initialized. Please configure firebase.js');
-        return;
-    }
-
-    if (typeof sprintNames === 'undefined' || typeof userData === 'undefined') {
-        alert('Local data (sprintNames/userData) not found.');
-        return;
-    }
-
-    try {
-        const batch = writeBatch(db);
-
-        const users = Object.keys(userData);
-        users.forEach(user => {
-            const userRef = doc(db, 'scoreboard', user);
-            batch.set(userRef, {
-                sprintNames: sprintNames,
-                sprints: userData[user]
-            }, { merge: true });
-        });
-
-        await batch.commit();
-        alert('Import successful.');
-        await populateTable();
-    } catch (err) {
-        console.error('Import failed:', err);
-        alert('Import failed. Check console for details.');
-    }
-}
