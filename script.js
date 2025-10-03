@@ -1,4 +1,5 @@
 // Current user tracking
+import { sprintNames, userData } from './data.js';
 let currentUser = 'james';
 
 // Function to calculate and update total for a row
@@ -25,12 +26,8 @@ async function populateTable() {
     const tableBody = document.getElementById('tableBody');
     tableBody.innerHTML = ''; // Clear existing rows
 
-    let sprintData = [];
+    const sprintData = Array.isArray(userData[currentUser]) ? userData[currentUser] : [];
     const names = Array.isArray(sprintNames) ? sprintNames : [];
-
-    if (typeof userData !== 'undefined') {
-        sprintData = Array.isArray(userData[currentUser]) ? userData[currentUser] : [];
-    }
 
     const totalRows = names.length > 0 ? names.length : sprintData.length;
 
